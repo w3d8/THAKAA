@@ -33,10 +33,16 @@ The key is saved only in their own browser, and the free quota is theirs.
 **Option B: you set up a free proxy once, and nobody needs a key.**
 1. Make a free account at cloudflare.com, then **Workers & Pages > Create > Worker**.
 2. Paste the contents of `worker.js`, and deploy.
-3. In the Worker's **Settings > Variables**, add a secret named `GEMINI_API_KEY` with your free key
-   from https://aistudio.google.com/apikey. Optionally add `ALLOWED_ORIGIN` with your site address.
-4. Copy the Worker address into `config.js`: `window.THAKAA_PROXY = "https://your-worker.workers.dev";`
-5. Upload the updated `config.js` to GitHub.
+3. In the Worker's **Settings > Variables and Secrets**, add a **Secret** named `GEMINI_API_KEY` with your key
+   from https://aistudio.google.com/apikey. Do not add the key as a plain-text variable or put it in GitHub.
+   Optionally add a plain-text variable `ALLOWED_ORIGIN` containing only your website origin
+   (for example, `https://your-site.pages.dev`, with no path or trailing slash).
+4. Deploy the updated `worker.js` from this project to the same Worker. The Worker supports
+   `gemini-3.5-flash` (default) and `gemini-3.5-flash-lite`.
+5. Confirm `config.js` contains your actual Worker URL:
+   `window.THAKAA_PROXY = "https://your-worker.workers.dev";`
+6. Upload the updated website files to GitHub. The browser-side model setting automatically
+   migrates older saved model IDs to `gemini-3.5-flash`.
 
 With Option B everyone shares your free quota. When it runs out, students see a friendly coffee-break message
 and can try again later.
@@ -45,3 +51,18 @@ and can try again later.
 
 Documents, plans, chats, quiz history and settings are saved in each student's own browser
 (IndexedDB and localStorage). There are no accounts and nothing is stored on a server.
+
+
+## Repair notes (Gemini connection)
+
+The frontend sends requests to the Worker URL in `config.js`; the Worker reads the secret
+from `env.GEMINI_API_KEY` and forwards the request to Google's `streamGenerateContent` endpoint.
+The API key is never included in frontend requests or project files.
+
+If you already deployed the old Worker, updating the GitHub repository alone does **not**
+update that Worker. Deploy the new `worker.js` separately in Cloudflare. Keep the existing
+`GEMINI_API_KEY` Secret on that same Worker.
+
+After deploying both sides, open the website, go to Settings, and select **Test connection**.
+A successful test means the Worker reached Gemini and received a response. If it fails,
+the app now reports the upstream HTTP status and Gemini's error message where available.
