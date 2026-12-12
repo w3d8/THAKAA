@@ -3,6 +3,12 @@
 An AI study companion that helps students understand instead of memorize: AI tutor chat, smart summaries,
 quizzes, study planner, document library and performance tracking. English and Arabic (RTL).
 
+## 👀 Try it
+- **Live demo (no install):** https://w3d8.github.io/THAKAA/ — works on phone and computer.
+- **On your computer:** click **Code → Download ZIP**, extract it, and open `index.html` in your browser.
+- The AI features connect through the project's free server, so visitors don't need an API key. Your documents and chats stay in your browser.
+
+
 This version needs no server and no paid API. It is plain HTML, CSS and JavaScript, and the AI part uses
 Google Gemini's free tier. Free quotas and model names are set by Google and can change.
 
